@@ -1,9 +1,7 @@
 name: Flutter Nightly Build
 
 on:
-  schedule:
-    # schedule build every night
-    - cron: "0 0 * * *"
+  # Alfred: no nightly schedule, builds are started by hand or by a version tag.
   workflow_dispatch:
 
 jobs:
