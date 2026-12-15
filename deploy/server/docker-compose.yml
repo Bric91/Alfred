@@ -1,0 +1,24 @@
+# Alfred - server di assistenza remota Bric Studio
+# Basato sull'immagine ufficiale del server RustDesk (hbbs = rendezvous, hbbr = relay).
+# Avvio:  docker compose up -d
+services:
+  hbbs:
+    container_name: alfred-hbbs
+    image: rustdesk/rustdesk-server:latest
+    # -r: indirizzo pubblico del relay; -k _: accetta solo client che conoscono la chiave pubblica
+    command: hbbs -r alfred.bricstudio.it:21117 -k _
+    volumes:
+      - ./data:/root
+    network_mode: "host"
+    depends_on:
+      - hbbr
+    restart: unless-stopped
+
+  hbbr:
+    container_name: alfred-hbbr
+    image: rustdesk/rustdesk-server:latest
+    command: hbbr -k _
+    volumes:
+      - ./data:/root
+    network_mode: "host"
+    restart: unless-stopped
