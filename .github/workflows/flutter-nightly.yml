@@ -7,6 +7,10 @@ on:
 jobs:
   run-flutter-nightly-build:
     uses: ./.github/workflows/flutter-build.yml
+    # A fork's default GITHUB_TOKEN is read-only; flutter-build.yml has jobs that ask for
+    # contents: write (SBOM, release upload), and a called workflow cannot exceed its caller.
+    permissions:
+      contents: write
     secrets: inherit
     with:
       upload-artifact: true
