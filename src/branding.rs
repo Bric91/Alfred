@@ -16,7 +16,7 @@ pub const APP_NAME: &str = "Alfred";
 /// ID/rendezvous server (hbbs). The relay address is announced by the server itself.
 pub const RENDEZVOUS_SERVER: &str = "alfred.bricstudio.it";
 
-/// Public key of the server: the content of `data/id_ed25519.pub` on the VPS.
+/// Public key of the server (its `id_ed25519.pub`).
 /// Not a secret. While empty, no key is enforced by the client.
 pub const SERVER_KEY: &str = "";
 

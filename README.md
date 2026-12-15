@@ -1,16 +1,13 @@
 # Alfred
 
-**Alfred** è lo strumento di assistenza remota di [Bric Studio](https://bricstudio.it): un client
-già configurato per collegarsi al server aziendale `alfred.bricstudio.it`, senza alcuna
-impostazione da parte del cliente.
+**Alfred** è lo strumento di assistenza remota di [Bric Studio](https://bricstudio.it).
 
 Alfred è un fork di [RustDesk](https://github.com/rustdesk/rustdesk) ed è distribuito con la
 stessa licenza, [AGPL-3.0](LICENCE). Il codice sorgente di ogni versione distribuita è
 disponibile in questo repository.
 
-- Personalizzazioni del marchio: [`src/branding.rs`](src/branding.rs) (nome, server, chiave) e
-  [`res/branding/`](res/branding/) (icone, rigenerabili con `node res/branding/generate.mjs`).
-- Server: [`deploy/server/`](deploy/server/) contiene il Docker Compose e le istruzioni di installazione.
+Le personalizzazioni del marchio sono in [`src/branding.rs`](src/branding.rs) e
+[`res/branding/`](res/branding/) (icone, rigenerabili con `node res/branding/generate.mjs`).
 
 Quello che segue è il README originale di RustDesk.
 
