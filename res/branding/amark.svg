@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- A-mark di Alfred: una A runica disegnata nello stile del B-mark di Bric Studio
+     (stesso ingombro 1161x1522, tratto uniforme con estremi e giunzioni arrotondati). -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1161 1522" aria-label="Alfred A-mark">
+  <path id="mark" fill="none" stroke="black" stroke-width="88" stroke-linecap="round" stroke-linejoin="round"
+        d="M 250 1334 L 609 198 L 968 1334 M 385 906 L 902 1124"/>
+</svg>

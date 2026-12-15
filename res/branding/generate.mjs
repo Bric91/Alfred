@@ -1,4 +1,4 @@
-// Rigenera tutte le icone di Alfred a partire dal B-mark di Bric Studio (bmark.svg).
+// Rigenera tutte le icone di Alfred a partire dall'A-mark (amark.svg).
 // Uso (dalla radice del repository):  node res/branding/generate.mjs
 //      (con playwright globale: NODE_PATH=$(npm root -g) node res/branding/generate.mjs)
 // Richiede: playwright (chromium), ImageMagick (convert), python3.
@@ -15,16 +15,18 @@ const root = join(here, '..', '..');
 const BLACK = '#0A0A0A';
 const WHITE = '#FFFFFF';
 
-// Tracciato del B-mark, estratto dal file ufficiale. Ingombro: x 206..1012, y 154..1378.
-const d = readFileSync(join(here, 'bmark.svg'), 'utf8').match(/\sd="([^"]+)"/s)[1].replace(/\s+/g, ' ');
+// Tracciato dell'A-mark (linea con spessore). Ingombro compreso il tratto: x 206..1012, y 154..1378.
+const src = readFileSync(join(here, 'amark.svg'), 'utf8');
+const d = src.match(/\sd="([^"]+)"/s)[1].replace(/\s+/g, ' ');
+const strokeWidth = src.match(/stroke-width="([^"]+)"/)[1];
 const BB = { x: 206, y: 154, w: 806, h: 1224 };
 
-// B-mark centrato in un canvas quadrato `size`, alto `ratio` volte il canvas.
-function mark(size, ratio, fill) {
+// A-mark centrato in un canvas quadrato `size`, alto `ratio` volte il canvas.
+function mark(size, ratio, color) {
   const s = (size * ratio) / BB.h;
   const tx = (size - BB.w * s) / 2 - BB.x * s;
   const ty = (size - BB.h * s) / 2 - BB.y * s;
-  return `<path transform="translate(${tx} ${ty}) scale(${s})" fill="${fill}" d="${d}"/>`;
+  return `<path transform="translate(${tx} ${ty}) scale(${s})" fill="none" stroke="${color}" stroke-width="${strokeWidth}" stroke-linecap="round" stroke-linejoin="round" d="${d}"/>`;
 }
 const svg = (size, body) =>
   `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 ${size} ${size}">${body}</svg>`;
