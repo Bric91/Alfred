@@ -8,6 +8,7 @@ export 'common/widgets/keyboard_shortcuts/shortcut_constants.dart';
 
 // Bric Studio branding (Alfred). Links shown in the About and install pages.
 const String kBrandCompany = 'Bric Studio S.r.l.';
+const String kBrandByline = 'by Bric Studio';
 const String kBrandWebsite = 'https://bricstudio.it';
 const String kBrandWebsiteLabel = 'bricstudio.it';
 // TODO(bric): point to the dedicated privacy page once it is published.
