@@ -20,6 +20,31 @@ pub const RENDEZVOUS_SERVER: &str = "alfred.bricstudio.it";
 /// Not a secret. While empty, no key is enforced by the client.
 pub const SERVER_KEY: &str = "";
 
+/// A launcher whose file name contains this marker (any case) starts Alfred in
+/// "cliente" mode: the simplified variant handed to customers, which can only
+/// receive support. The release workflow publishes the same executable a second
+/// time under such a name, so one build serves both technicians and customers.
+pub const CLIENTE_MARKER: &str = "cliente";
+
+/// Name of the file the user actually started. The Windows portable launcher
+/// unpacks and runs an inner `rustdesk.exe` and passes its own name in this
+/// variable, so prefer it over the current executable.
+fn launcher_name() -> String {
+    std::env::var(crate::common::PORTABLE_APPNAME_RUNTIME_ENV_KEY)
+        .ok()
+        .or_else(|| {
+            std::env::current_exe()
+                .ok()
+                .and_then(|p| p.file_name().map(|n| n.to_string_lossy().into_owned()))
+        })
+        .unwrap_or_default()
+}
+
+/// Whether this process was started from a "cliente" launcher.
+pub fn is_cliente() -> bool {
+    launcher_name().to_lowercase().contains(CLIENTE_MARKER)
+}
+
 /// Applies the branding. Safe to call more than once; must run before the
 /// first read of `Config`, because the config path is derived from the app name.
 pub fn apply() {
@@ -36,6 +61,21 @@ pub fn apply() {
         );
         if !SERVER_KEY.is_empty() {
             settings.insert("key".to_owned(), SERVER_KEY.to_owned());
+        }
+        drop(settings);
+
+        if is_cliente() {
+            // Receive-only, nothing to install or configure, no address book or account.
+            let mut hard = config::HARD_SETTINGS.write().unwrap();
+            hard.insert("conn-type".to_owned(), "incoming".to_owned());
+            for key in [
+                "disable-installation",
+                "disable-settings",
+                "disable-ab",
+                "disable-account",
+            ] {
+                hard.insert(key.to_owned(), "Y".to_owned());
+            }
         }
     });
 }

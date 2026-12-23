@@ -630,6 +630,19 @@ jobs:
           path: ./SignOutput/rustdesk-${{ env.VERSION }}-${{ matrix.job.arch }}.msi
           if-no-files-found: error
 
+      - name: Name the Alfred release files
+        # The same self-extracting executable is published twice: a launcher whose file
+        # name contains "cliente" starts in receive-only mode (see src/branding.rs).
+        if: env.UPLOAD_ARTIFACT == 'true' && env.PUBLISH_UPDATE_METADATA != 'true'
+        shell: bash
+        run: |
+          cd ./SignOutput
+          base="rustdesk-${VERSION}-${{ matrix.job.arch }}"
+          cp "$base.exe" "Alfred-Cliente-${VERSION}-${{ matrix.job.arch }}.exe"
+          mv "$base.exe" "Alfred-${VERSION}-${{ matrix.job.arch }}.exe"
+          mv "$base.msi" "Alfred-${VERSION}-${{ matrix.job.arch }}.msi"
+          sha256sum Alfred-*
+
       - name: Publish Release
         uses: softprops/action-gh-release@de2c0eb89ae2a093876385947365aca7b0e5f844 # v1
         if: env.UPLOAD_ARTIFACT == 'true' && env.PUBLISH_UPDATE_METADATA != 'true'
@@ -637,8 +650,8 @@ jobs:
           prerelease: true
           tag_name: ${{ env.TAG_NAME }}
           files: |
-            ./SignOutput/rustdesk-*.msi
-            ./SignOutput/rustdesk-*.exe
+            ./SignOutput/Alfred-*.msi
+            ./SignOutput/Alfred-*.exe
 
   # The fallback for the flutter version, we use Sciter for 32bit Windows.
   build-for-windows-sciter:
