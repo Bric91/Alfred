@@ -71,6 +71,10 @@ await png('markWhite', 48, 'res/mac-tray-light-x2.png');
 for (const f of ['res/scalable.svg', 'res/design.svg', 'res/logo.svg', 'flutter/assets/icon.svg'])
   writeFileSync(join(root, f), designs.rounded + '\n');
 
+// --- marchio nella colonna laterale dell'app (tema chiaro e tema scuro, mostrato alto 60 px) ---
+await png('markBlack', 180, 'flutter/assets/logo_light.png');
+await png('markWhite', 180, 'flutter/assets/logo_dark.png');
+
 // --- .ico per Windows ---
 const icoSizes = [16, 20, 24, 32, 40, 48, 64, 96, 128, 256];
 const icoPngs = [];

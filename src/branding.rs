@@ -64,6 +64,13 @@ pub fn apply() {
         }
         drop(settings);
 
+        // The side column shows the Alfred mark (flutter/assets/logo_*.png) in place of
+        // the "Powered by RustDesk" line; the credits stay in the About page.
+        config::BUILTIN_SETTINGS
+            .write()
+            .unwrap()
+            .insert("hide-powered-by-me".to_owned(), "Y".to_owned());
+
         let mut hard = config::HARD_SETTINGS.write().unwrap();
         // Accounts, the shared address book and device groups need the API of the
         // commercial server (port 21114), which the open source server does not have.
