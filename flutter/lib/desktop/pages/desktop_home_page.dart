@@ -89,6 +89,16 @@ class _DesktopHomePageState extends State<DesktopHomePage>
         alignment: Alignment.center,
         child: loadLogo(),
       ),
+      Align(
+        alignment: Alignment.center,
+        child: Text(
+          kBrandByline,
+          style: Theme.of(context)
+              .textTheme
+              .bodySmall
+              ?.copyWith(fontSize: 11, letterSpacing: 0.5),
+        ).marginOnly(top: 4),
+      ),
       buildTip(context),
       if (!isOutgoingOnly) buildIDBoard(context),
       if (!isOutgoingOnly) buildPasswordBoard(context),

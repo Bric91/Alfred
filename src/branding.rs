@@ -64,16 +64,23 @@ pub fn apply() {
         }
         drop(settings);
 
+        // The side column shows the Alfred mark (flutter/assets/logo_*.png) in place of
+        // the "Powered by RustDesk" line; the credits stay in the About page.
+        config::BUILTIN_SETTINGS
+            .write()
+            .unwrap()
+            .insert("hide-powered-by-me".to_owned(), "Y".to_owned());
+
+        let mut hard = config::HARD_SETTINGS.write().unwrap();
+        // Accounts, the shared address book and device groups need the API of the
+        // commercial server (port 21114), which the open source server does not have.
+        for key in ["disable-account", "disable-ab", "disable-group-panel"] {
+            hard.insert(key.to_owned(), "Y".to_owned());
+        }
         if is_cliente() {
-            // Receive-only, nothing to install or configure, no address book or account.
-            let mut hard = config::HARD_SETTINGS.write().unwrap();
+            // Receive-only, nothing to install or configure.
             hard.insert("conn-type".to_owned(), "incoming".to_owned());
-            for key in [
-                "disable-installation",
-                "disable-settings",
-                "disable-ab",
-                "disable-account",
-            ] {
+            for key in ["disable-installation", "disable-settings"] {
                 hard.insert(key.to_owned(), "Y".to_owned());
             }
         }
