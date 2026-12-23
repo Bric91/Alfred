@@ -18,7 +18,7 @@ pub const RENDEZVOUS_SERVER: &str = "alfred.bricstudio.it";
 
 /// Public key of the server (its `id_ed25519.pub`).
 /// Not a secret. While empty, no key is enforced by the client.
-pub const SERVER_KEY: &str = "";
+pub const SERVER_KEY: &str = "vDCJIuyQk1sIu4iv+25sPIIiJsieO6UQd5CwvzmlSW4=";
 
 /// A launcher whose file name contains this marker (any case) starts Alfred in
 /// "cliente" mode: the simplified variant handed to customers, which can only
