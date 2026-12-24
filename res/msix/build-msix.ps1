@@ -21,7 +21,7 @@ $here = Split-Path -Parent $MyInvocation.MyCommand.Path
 function Get-Setting([string] $name, [string] $fallback) {
   $v = [Environment]::GetEnvironmentVariable($name)
   if ([string]::IsNullOrWhiteSpace($v)) {
-    Write-Output "::warning::$name is not set: the package uses a placeholder value and cannot be submitted to the Store."
+    Write-Host "::warning::$name is not set: the package uses a placeholder value and cannot be submitted to the Store."
     return $fallback
   }
   return $v.Trim()
