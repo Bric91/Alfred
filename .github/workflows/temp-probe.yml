@@ -31,3 +31,4 @@ jobs:
                   print('udp 21116 try',i+1,'no reply:',e)
           print('udp 21116', 'OPEN' if ok else 'NO ANSWER')
           PY
+# rerun 11:35
