@@ -1,0 +1,33 @@
+name: TEMP server reachability probe
+on:
+  push:
+    branches: ['claude/temp-server-probe-*']
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Probe
+        run: |
+          H=alfred.bricstudio.it
+          echo "DNS:"; getent ahostsv4 $H | head -3
+          for p in 21115 21116 21117; do
+            if timeout 6 bash -c "echo > /dev/tcp/$H/$p" 2>/dev/null; then echo "tcp $p OPEN"; else echo "tcp $p CLOSED"; fi
+          done
+          python3 - <<'PY'
+          import socket
+          h='alfred.bricstudio.it'
+          pid=b'probe-000000001'
+          inner=b'\x0a'+bytes([len(pid)])+pid+b'\x10\x01'
+          msg=b'\x32'+bytes([len(inner)])+inner
+          s=socket.socket(socket.AF_INET,socket.SOCK_DGRAM); s.settimeout(5)
+          ok=False
+          for i in range(3):
+              s.sendto(msg,(h,21116))
+              try:
+                  d,a=s.recvfrom(2048); print('udp 21116 REPLY',len(d),'bytes',d.hex()); ok=True; break
+              except Exception as e:
+                  print('udp 21116 try',i+1,'no reply:',e)
+          print('udp 21116', 'OPEN' if ok else 'NO ANSWER')
+          PY
