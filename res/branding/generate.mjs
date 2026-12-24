@@ -75,6 +75,21 @@ for (const f of ['res/scalable.svg', 'res/design.svg', 'res/logo.svg', 'flutter/
 await png('markBlack', 180, 'flutter/assets/logo_light.png');
 await png('markWhite', 180, 'flutter/assets/logo_dark.png');
 
+// --- pacchetto Microsoft Store (res/msix/Assets) ---
+await png('square', 44, 'res/msix/Assets/Square44x44Logo.png');
+await png('square', 50, 'res/msix/Assets/StoreLogo.png');
+await png('square', 71, 'res/msix/Assets/SmallTile.png');
+await png('square', 150, 'res/msix/Assets/Square150x150Logo.png');
+{
+  // riquadro largo 310x150: fondo nero, A-mark centrato
+  const h = 150, w = 310, s = (h * 0.6) / BB.h;
+  const tx = (w - BB.w * s) / 2 - BB.x * s, ty = (h - BB.h * s) / 2 - BB.y * s;
+  await page.setViewportSize({ width: w, height: h });
+  await page.setContent(`<html><body style="margin:0"><svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}"><rect width="${w}" height="${h}" fill="${BLACK}"/><path transform="translate(${tx} ${ty}) scale(${s})" fill="none" stroke="${WHITE}" stroke-width="${strokeWidth}" stroke-linecap="round" stroke-linejoin="round" d="${d}"/></svg></body></html>`);
+  mkdirSync(join(root, 'res/msix/Assets'), { recursive: true });
+  await page.screenshot({ path: join(root, 'res/msix/Assets/Wide310x150Logo.png') });
+}
+
 // --- .ico per Windows ---
 const icoSizes = [16, 20, 24, 32, 40, 48, 64, 96, 128, 256];
 const icoPngs = [];

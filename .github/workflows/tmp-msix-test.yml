@@ -1,0 +1,42 @@
+name: TEMP msix packaging test
+on:
+  push:
+    branches: [claude/project-thread-ci191m]
+permissions:
+  contents: read
+jobs:
+  msix:
+    runs-on: windows-2022
+    strategy:
+      matrix:
+        arch: [x86_64, aarch64]
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
+        with:
+          persist-credentials: false
+      - name: Fake release folder
+        shell: powershell
+        run: |
+          mkdir fake\usbmmidd_v2, fake\drivers\X, fake\data | Out-Null
+          Copy-Item C:\Windows\System32\notepad.exe fake\rustdesk.exe
+          Set-Content fake\data\a.txt 'x'
+      - name: Build
+        shell: powershell
+        run: |
+          .\res\msix\build-msix.ps1 -Source .\fake -Arch ${{ matrix.arch }} -Version 1.5.5 -Out ".\out\Alfred-Cliente-1.5.5-${{ matrix.arch }}.msix"
+          Get-Item out\*.msix
+      - name: Inspect
+        shell: powershell
+        run: |
+          Add-Type -AssemblyName System.IO.Compression.FileSystem
+          $z = [IO.Compression.ZipFile]::OpenRead((Get-Item out\*.msix).FullName)
+          $z.Entries | ForEach-Object FullName
+          $r = New-Object IO.StreamReader(($z.Entries | Where-Object FullName -eq 'AppxManifest.xml').Open())
+          $r.ReadToEnd()
+      - name: Register loose layout (x64 only, best effort)
+        if: matrix.arch == 'x86_64'
+        continue-on-error: true
+        shell: powershell
+        run: |
+          Add-AppxPackage -Register "$env:TEMP\alfred-msix-x86_64\AppxManifest.xml"
+          Get-AppxPackage *AlfredCliente* | Format-List Name,Version,Architecture,InstallLocation
