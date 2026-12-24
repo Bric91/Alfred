@@ -43,7 +43,7 @@ jobs:
           Get-ChildItem -Recurse $lc -ErrorAction SilentlyContinue | Select-Object FullName
           Get-ChildItem -Recurse "$lc" -Filter *.log -ErrorAction SilentlyContinue | ForEach-Object { "== $($_.FullName)"; Get-Content $_.FullName -Tail 80 }
           Get-ChildItem -Recurse "$env:APPDATA\Alfred" -ErrorAction SilentlyContinue | Select-Object FullName
-          Get-Content "$env:APPDATA\Alfred\log\Alfred-Cliente_rCURRENT.log" -Tail 60
+          Select-String -Path "$env:APPDATA\Alfred\log\Alfred-Cliente_rCURRENT.log" -Pattern "ERROR|panic|elevat|portable" | Select-Object -First 30 | ForEach-Object Line
           Add-Type -AssemblyName System.Windows.Forms,System.Drawing
           $b = [Windows.Forms.Screen]::PrimaryScreen.Bounds
           $bmp = New-Object Drawing.Bitmap $b.Width, $b.Height
