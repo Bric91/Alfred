@@ -665,6 +665,7 @@ jobs:
           MSIX_PUBLISHER: ${{ vars.MSIX_PUBLISHER }}
           MSIX_PUBLISHER_DISPLAY_NAME: ${{ vars.MSIX_PUBLISHER_DISPLAY_NAME }}
           MSIX_DISPLAY_NAME: ${{ vars.MSIX_DISPLAY_NAME }}
+          MSIX_VERSION: ${{ vars.MSIX_VERSION }}
         run: |
           .\res\msix\build-msix.ps1 -Source .\rustdesk -Arch ${{ matrix.job.arch }} -Version $env:VERSION -Out ".\SignOutput\Alfred-Cliente-$env:VERSION-${{ matrix.job.arch }}.msix"
 

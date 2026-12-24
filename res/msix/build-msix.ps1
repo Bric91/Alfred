@@ -32,7 +32,10 @@ $publisherName = Get-Setting 'MSIX_PUBLISHER_DISPLAY_NAME' 'Bric Studio'
 $displayName = [Environment]::GetEnvironmentVariable('MSIX_DISPLAY_NAME')
 if ([string]::IsNullOrWhiteSpace($displayName)) { $displayName = 'Alfred Cliente' }
 
-# The Store wants four numbers with the last one at 0 (it is reserved for the Store).
+# The Store wants four numbers with the last one at 0 (it is reserved for the Store),
+# and each new package higher than the last: MSIX_VERSION (a.b.c) overrides the app version.
+$override = [Environment]::GetEnvironmentVariable('MSIX_VERSION')
+if (-not [string]::IsNullOrWhiteSpace($override)) { $Version = $override.Trim() }
 $parts = @($Version.Split('-')[0].Split('.') | ForEach-Object { [int]$_ })
 while ($parts.Count -lt 3) { $parts += 0 }
 $msixVersion = '{0}.{1}.{2}.0' -f $parts[0], $parts[1], $parts[2]
