@@ -5,38 +5,48 @@ on:
 permissions:
   contents: read
 jobs:
-  msix:
+  msix-real:
     runs-on: windows-2022
-    strategy:
-      matrix:
-        arch: [x86_64, aarch64]
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
         with:
           persist-credentials: false
-      - name: Fake release folder
+      - name: Unpack the nightly Alfred build
         shell: powershell
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
-          mkdir fake\usbmmidd_v2, fake\drivers\X, fake\data | Out-Null
-          Copy-Item C:\Windows\System32\notepad.exe fake\rustdesk.exe
-          Set-Content fake\data\a.txt 'x'
-      - name: Build
+          gh release download nightly -R $env:GITHUB_REPOSITORY -p 'Alfred-Cliente-*-x86_64.exe' -D dl
+          $exe = (Get-Item dl\*.exe).FullName
+          Start-Process $exe
+          Start-Sleep 25
+          $dir = Get-ChildItem -Recurse -Filter flutter_windows.dll -Path $env:LOCALAPPDATA,$env:TEMP,$env:APPDATA -ErrorAction SilentlyContinue | Select-Object -First 1
+          Write-Host "unpacked: $($dir.DirectoryName)"
+          Get-Process | Where-Object { $_.Path -like "*$($dir.DirectoryName)*" -or $_.Name -like 'Alfred*' } | Stop-Process -Force
+          Start-Sleep 3
+          Copy-Item -Recurse $dir.DirectoryName rel
+          Get-ChildItem rel | Select-Object Name
+      - name: Build MSIX
         shell: powershell
-        run: |
-          .\res\msix\build-msix.ps1 -Source .\fake -Arch ${{ matrix.arch }} -Version 1.5.5 -Out ".\out\Alfred-Cliente-1.5.5-${{ matrix.arch }}.msix"
-          Get-Item out\*.msix
-      - name: Inspect
-        shell: powershell
-        run: |
-          Add-Type -AssemblyName System.IO.Compression.FileSystem
-          $z = [IO.Compression.ZipFile]::OpenRead((Get-Item out\*.msix).FullName)
-          $z.Entries | ForEach-Object FullName
-          $r = New-Object IO.StreamReader(($z.Entries | Where-Object FullName -eq 'AppxManifest.xml').Open())
-          $r.ReadToEnd()
-      - name: Register loose layout (x64 only, best effort)
-        if: matrix.arch == 'x86_64'
-        continue-on-error: true
+        run: .\res\msix\build-msix.ps1 -Source .\rel -Arch x86_64 -Version 1.5.5 -Out .\out\test.msix
+      - name: Register and start packaged app
         shell: powershell
         run: |
           Add-AppxPackage -Register "$env:TEMP\alfred-msix-x86_64\AppxManifest.xml"
-          Get-AppxPackage *AlfredCliente* | Format-List Name,Version,Architecture,InstallLocation
+          $pkg = Get-AppxPackage AlfredCliente.Test
+          $pkg | Format-List Name,PackageFamilyName,InstallLocation
+          Start-Process "shell:AppsFolder\$($pkg.PackageFamilyName)!AlfredCliente"
+          Start-Sleep 30
+          Get-Process | Where-Object Name -like 'Alfred*' | Format-Table Id,Name,Path -AutoSize
+          Get-CimInstance Win32_Process | Where-Object Name -like 'Alfred*' | ForEach-Object CommandLine
+          $lc = "$env:LOCALAPPDATA\Packages\$($pkg.PackageFamilyName)\LocalCache"
+          Get-ChildItem -Recurse $lc -ErrorAction SilentlyContinue | Select-Object FullName
+          Get-ChildItem -Recurse "$lc" -Filter *.log -ErrorAction SilentlyContinue | ForEach-Object { "== $($_.FullName)"; Get-Content $_.FullName -Tail 80 }
+          Get-ChildItem -Recurse "$env:APPDATA\Alfred" -ErrorAction SilentlyContinue | Select-Object FullName
+      - name: Try elevation as the packaged exe would (runas)
+        continue-on-error: true
+        shell: powershell
+        run: |
+          $pkg = Get-AppxPackage AlfredCliente.Test
+          Write-Host "Runner is admin without UAC prompts, so this only checks that runas on the packaged exe is not refused outright"
+          Start-Process -Verb RunAs "$($pkg.InstallLocation)\Alfred-Cliente.exe" -ArgumentList '--version' -Wait -PassThru | Format-List ExitCode
