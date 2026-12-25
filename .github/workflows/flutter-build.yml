@@ -654,6 +654,21 @@ jobs:
           mv "$base.msi" "Alfred-${VERSION}-${{ matrix.job.arch }}.msi"
           sha256sum Alfred-*
 
+      - name: Build the Microsoft Store package of Alfred Cliente
+        # Unsigned MSIX for Partner Center (the Store signs it). The identity values come from
+        # Partner Center > Product identity, set as repository variables (Settings > Secrets
+        # and variables > Actions > Variables); without them the package is a test build only.
+        if: env.UPLOAD_ARTIFACT == 'true' && env.PUBLISH_UPDATE_METADATA != 'true'
+        shell: powershell
+        env:
+          MSIX_IDENTITY_NAME: ${{ vars.MSIX_IDENTITY_NAME }}
+          MSIX_PUBLISHER: ${{ vars.MSIX_PUBLISHER }}
+          MSIX_PUBLISHER_DISPLAY_NAME: ${{ vars.MSIX_PUBLISHER_DISPLAY_NAME }}
+          MSIX_DISPLAY_NAME: ${{ vars.MSIX_DISPLAY_NAME }}
+          MSIX_VERSION: ${{ vars.MSIX_VERSION }}
+        run: |
+          .\res\msix\build-msix.ps1 -Source .\rustdesk -Arch ${{ matrix.job.arch }} -Version $env:VERSION -Out ".\SignOutput\Alfred-Cliente-$env:VERSION-${{ matrix.job.arch }}.msix"
+
       - name: Publish Release
         uses: softprops/action-gh-release@de2c0eb89ae2a093876385947365aca7b0e5f844 # v1
         if: env.UPLOAD_ARTIFACT == 'true' && env.PUBLISH_UPDATE_METADATA != 'true'
@@ -663,6 +678,7 @@ jobs:
           files: |
             ./SignOutput/Alfred-*.msi
             ./SignOutput/Alfred-*.exe
+            ./SignOutput/Alfred-*.msix
 
   # The fallback for the flutter version, we use Sciter for 32bit Windows.
   build-for-windows-sciter:
