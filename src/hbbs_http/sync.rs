@@ -299,6 +299,10 @@ async fn start_hbbs_sync_async() {
 }
 
 fn heartbeat_url() -> String {
+    // An empty url keeps the sync loop idle: no heartbeat, no device sheet.
+    if !crate::branding::SEND_DEVICE_INFO {
+        return "".to_owned();
+    }
     let url = crate::common::get_api_server(
         Config::get_option("api-server"),
         Config::get_option("custom-rendezvous-server"),

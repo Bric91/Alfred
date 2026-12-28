@@ -1355,10 +1355,11 @@ pub fn get_ipv6_punch_enabled() -> bool {
 }
 
 pub fn get_webrtc_enabled() -> bool {
-    config::option2bool(
-        keys::OPTION_ENABLE_WEBRTC,
-        &get_local_option(keys::OPTION_ENABLE_WEBRTC),
-    )
+    crate::branding::USE_THIRD_PARTY_STUN
+        && config::option2bool(
+            keys::OPTION_ENABLE_WEBRTC,
+            &get_local_option(keys::OPTION_ENABLE_WEBRTC),
+        )
 }
 
 pub fn get_local_option(key: &str) -> String {
@@ -2872,6 +2873,10 @@ pub async fn test_ipv6() -> Option<tokio::task::JoinHandle<()>> {
         }
     });
     */
+
+    if !crate::branding::USE_THIRD_PARTY_STUN {
+        return None;
+    }
 
     Some(tokio::spawn(async {
         use hbb_common::futures::future::{select_ok, FutureExt};
