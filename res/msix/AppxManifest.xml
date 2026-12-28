@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  Manifest of the Microsoft Store package of Alfred Cliente (receive-only variant).
+  Manifest of the Microsoft Store package of Alfred Client (receive-only variant).
   res/msix/build-msix.ps1 fills in the @...@ values; the identity values come from
   Partner Center (Product identity page) and are passed to the build as repository variables.
 -->
@@ -32,8 +32,8 @@
   </Resources>
 
   <Applications>
-    <!-- The executable's name contains "cliente": that is what starts the receive-only mode (src/branding.rs). -->
-    <Application Id="AlfredCliente" Executable="Alfred-Cliente.exe" EntryPoint="Windows.FullTrustApplication">
+    <!-- The executable's name contains "client": that is what starts the receive-only mode (src/branding.rs). -->
+    <Application Id="AlfredClient" Executable="Alfred-Client.exe" EntryPoint="Windows.FullTrustApplication">
       <uap:VisualElements
         DisplayName="@DISPLAY_NAME@"
         Description="Assistenza remota Bric Studio"

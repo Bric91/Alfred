@@ -11,8 +11,7 @@ const String kBrandCompany = 'Bric Studio S.r.l.';
 const String kBrandByline = 'by Bric Studio';
 const String kBrandWebsite = 'https://bricstudio.it';
 const String kBrandWebsiteLabel = 'bricstudio.it';
-// TODO(bric): point to the dedicated privacy page once it is published.
-const String kBrandPrivacyUrl = 'https://bricstudio.it';
+const String kBrandPrivacyUrl = 'https://bricstudio.it/privacy-alfred-client';
 // Alfred is a fork of RustDesk (AGPL-3.0): the source must stay available to users.
 const String kBrandSourceUrl = 'https://github.com/Bric91/Alfred';
 
