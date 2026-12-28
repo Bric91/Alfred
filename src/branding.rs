@@ -20,6 +20,17 @@ pub const RENDEZVOUS_SERVER: &str = "alfred.bricstudio.it";
 /// Not a secret. While empty, no key is enforced by the client.
 pub const SERVER_KEY: &str = "vDCJIuyQk1sIu4iv+25sPIIiJsieO6UQd5CwvzmlSW4=";
 
+/// Whether the app may ask third-party STUN servers (Cloudflare, Google, Antisip, Nextcloud)
+/// for this computer's public address. Off: the user's IP address goes to nobody but the
+/// Bric Studio server. It also rules out the WebRTC transport, whose ICE agent asks the same
+/// servers; connections use the IPv4 punch, the locally known IPv6 address, or the relay.
+pub const USE_THIRD_PARTY_STUN: bool = false;
+
+/// Whether to send the heartbeat and the device sheet (computer name, user, OS, CPU, memory)
+/// to the server. Only the commercial server's API reads them. The audit records of
+/// `server/connection.rs` do not depend on this.
+pub const SEND_DEVICE_INFO: bool = false;
+
 /// A launcher whose file name contains this marker (any case) starts Alfred in
 /// "cliente" mode: the simplified variant handed to customers, which can only
 /// receive support. The release workflow publishes the same executable a second
