@@ -643,18 +643,18 @@ jobs:
 
       - name: Name the Alfred release files
         # The same self-extracting executable is published twice: a launcher whose file
-        # name contains "cliente" starts in receive-only mode (see src/branding.rs).
+        # name contains "client" starts in receive-only mode (see src/branding.rs).
         if: env.UPLOAD_ARTIFACT == 'true' && env.PUBLISH_UPDATE_METADATA != 'true'
         shell: bash
         run: |
           cd ./SignOutput
           base="rustdesk-${VERSION}-${{ matrix.job.arch }}"
-          cp "$base.exe" "Alfred-Cliente-${VERSION}-${{ matrix.job.arch }}.exe"
+          cp "$base.exe" "Alfred-Client-${VERSION}-${{ matrix.job.arch }}.exe"
           mv "$base.exe" "Alfred-${VERSION}-${{ matrix.job.arch }}.exe"
           mv "$base.msi" "Alfred-${VERSION}-${{ matrix.job.arch }}.msi"
           sha256sum Alfred-*
 
-      - name: Build the Microsoft Store package of Alfred Cliente
+      - name: Build the Microsoft Store package of Alfred Client
         # Unsigned MSIX for Partner Center (the Store signs it). The identity values come from
         # Partner Center > Product identity, set as repository variables (Settings > Secrets
         # and variables > Actions > Variables); without them the package is a test build only.
@@ -667,7 +667,7 @@ jobs:
           MSIX_DISPLAY_NAME: ${{ vars.MSIX_DISPLAY_NAME }}
           MSIX_VERSION: ${{ vars.MSIX_VERSION }}
         run: |
-          .\res\msix\build-msix.ps1 -Source .\rustdesk -Arch ${{ matrix.job.arch }} -Version $env:VERSION -Out ".\SignOutput\Alfred-Cliente-$env:VERSION-${{ matrix.job.arch }}.msix"
+          .\res\msix\build-msix.ps1 -Source .\rustdesk -Arch ${{ matrix.job.arch }} -Version $env:VERSION -Out ".\SignOutput\Alfred-Client-$env:VERSION-${{ matrix.job.arch }}.msix"
 
       - name: Publish Release
         uses: softprops/action-gh-release@de2c0eb89ae2a093876385947365aca7b0e5f844 # v1

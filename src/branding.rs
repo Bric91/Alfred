@@ -32,10 +32,11 @@ pub const USE_THIRD_PARTY_STUN: bool = false;
 pub const SEND_DEVICE_INFO: bool = false;
 
 /// A launcher whose file name contains this marker (any case) starts Alfred in
-/// "cliente" mode: the simplified variant handed to customers, which can only
+/// client mode: the simplified variant handed to customers, which can only
 /// receive support. The release workflow publishes the same executable a second
 /// time under such a name, so one build serves both technicians and customers.
-pub const CLIENTE_MARKER: &str = "cliente";
+/// It also matches the copies already handed out under the earlier name "Alfred-Cliente".
+pub const CLIENT_MARKER: &str = "client";
 
 /// Name of the file the user actually started. The Windows portable launcher
 /// unpacks and runs an inner `rustdesk.exe` and passes its own name in this
@@ -51,9 +52,9 @@ fn launcher_name() -> String {
         .unwrap_or_default()
 }
 
-/// Whether this process was started from a "cliente" launcher.
-pub fn is_cliente() -> bool {
-    launcher_name().to_lowercase().contains(CLIENTE_MARKER)
+/// Whether this process was started from a client launcher.
+pub fn is_client() -> bool {
+    launcher_name().to_lowercase().contains(CLIENT_MARKER)
 }
 
 /// Applies the branding. Safe to call more than once; must run before the
@@ -88,7 +89,7 @@ pub fn apply() {
         for key in ["disable-account", "disable-ab", "disable-group-panel"] {
             hard.insert(key.to_owned(), "Y".to_owned());
         }
-        if is_cliente() {
+        if is_client() {
             // Receive-only, nothing to install or configure.
             hard.insert("conn-type".to_owned(), "incoming".to_owned());
             for key in ["disable-installation", "disable-settings"] {

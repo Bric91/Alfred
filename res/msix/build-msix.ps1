@@ -1,7 +1,7 @@
-# Builds the Microsoft Store package (MSIX) of Alfred Cliente from the Flutter
+# Builds the Microsoft Store package (MSIX) of Alfred Client from the Flutter
 # release folder of the Windows build.
 #
-#   build-msix.ps1 -Source .\rustdesk -Arch x86_64 -Version 1.5.5 -Out .\SignOutput\Alfred-Cliente-1.5.5-x86_64.msix
+#   build-msix.ps1 -Source .\rustdesk -Arch x86_64 -Version 1.5.5 -Out .\SignOutput\Alfred-Client-1.5.5-x86_64.msix
 #
 # Identity values (from Partner Center > Product identity) come from the environment:
 #   MSIX_IDENTITY_NAME, MSIX_PUBLISHER, MSIX_PUBLISHER_DISPLAY_NAME, MSIX_DISPLAY_NAME (optional)
@@ -26,11 +26,11 @@ function Get-Setting([string] $name, [string] $fallback) {
   }
   return $v.Trim()
 }
-$identity = Get-Setting 'MSIX_IDENTITY_NAME' 'AlfredCliente.Test'
+$identity = Get-Setting 'MSIX_IDENTITY_NAME' 'AlfredClient.Test'
 $publisher = Get-Setting 'MSIX_PUBLISHER' 'CN=00000000-0000-0000-0000-000000000000'
 $publisherName = Get-Setting 'MSIX_PUBLISHER_DISPLAY_NAME' 'Bric Studio'
 $displayName = [Environment]::GetEnvironmentVariable('MSIX_DISPLAY_NAME')
-if ([string]::IsNullOrWhiteSpace($displayName)) { $displayName = 'Alfred Cliente' }
+if ([string]::IsNullOrWhiteSpace($displayName)) { $displayName = 'Alfred Client' }
 
 # The Store wants four numbers with the last one at 0 (it is reserved for the Store),
 # and each new package higher than the last: MSIX_VERSION (a.b.c) overrides the app version.
@@ -50,7 +50,7 @@ foreach ($d in 'usbmmidd_v2', 'drivers') {
   $p = Join-Path $stage $d
   if (Test-Path $p) { Remove-Item -Recurse -Force $p }
 }
-Move-Item (Join-Path $stage 'rustdesk.exe') (Join-Path $stage 'Alfred-Cliente.exe')
+Move-Item (Join-Path $stage 'rustdesk.exe') (Join-Path $stage 'Alfred-Client.exe')
 Copy-Item -Recurse (Join-Path $here 'Assets') (Join-Path $stage 'Assets')
 
 function Escape-Xml([string] $s) { [Security.SecurityElement]::Escape($s) }
